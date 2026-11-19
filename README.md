@@ -30,5 +30,5 @@ MediTrack is a responsive web application designed to help users organize medica
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/meditrack.git](https://github.com/YOUR_USERNAME/meditrack.git)
+   git clone https://github.com/parthhamjade26/meditrack.git
    cd meditrack
