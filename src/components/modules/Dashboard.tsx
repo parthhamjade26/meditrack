@@ -1,7 +1,8 @@
 import { AppData, NavKey } from '@/types';
 import { getLatestVitals, getVitalStatus, formatVitalValue, vitalTypeLabel, getOverallStatus, statusStyles } from '@/lib/health';
 import { timeAgo, todayStr } from '@/lib/utils';
-import { Activity, Pill, ClipboardList, Stethoscope, TrendingUp, Calendar, Phone, AlertTriangle, ChevronRight, CheckCircle2, Clock } from 'lucide-react';
+import { stockLevel } from '@/lib/stock';
+import { Pill, ClipboardList, Stethoscope, TrendingUp, Calendar, Phone, AlertTriangle, ChevronRight, CheckCircle2, Clock, Package } from 'lucide-react';
 
 export default function Dashboard({
   data,
@@ -28,10 +29,10 @@ export default function Dashboard({
   const recentSymptoms = symptoms.slice().sort((a, b) => b.timestamp - a.timestamp).slice(0, 3);
 
   const vitalCards = [
-    { type: 'bp', icon: Activity },
-    { type: 'sugar', icon: Activity },
-    { type: 'temp', icon: Activity },
-    { type: 'spo2', icon: Activity },
+    { type: 'bp' },
+    { type: 'sugar' },
+    { type: 'temp' },
+    { type: 'spo2' },
   ] as const;
 
   return (
@@ -59,7 +60,7 @@ export default function Dashboard({
           </button>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {vitalCards.map(({ type, icon: Icon }) => {
+          {vitalCards.map(({ type }) => {
             const v = latest.find((x) => x.type === type);
             const status = v ? getVitalStatus(v) : null;
             const st = status ? statusStyles[status.status] : null;
@@ -87,6 +88,31 @@ export default function Dashboard({
           })}
         </div>
       </div>
+
+      {/* Low stock alerts */}
+      {(() => {
+        const lowStock = medications.filter((m) => ['out', 'low'].includes(stockLevel(m.stock)));
+        if (lowStock.length === 0) return null;
+        return (
+          <button
+            onClick={() => onNavigate('medications')}
+            className="w-full text-left bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 hover:bg-amber-100/60 transition"
+          >
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <Package className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-semibold text-amber-700">
+                Medicine stock running low
+              </div>
+              <div className="text-xs text-amber-600/80 truncate">
+                {lowStock.map((m) => `${m.name} (${m.stock} left)`).join(', ')}
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-amber-500 shrink-0" />
+          </button>
+        );
+      })()}
 
       {/* Two column */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -117,7 +143,7 @@ export default function Dashboard({
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-slate-700 truncate">{m.name}</div>
-                      <div className="text-xs text-slate-400">{m.dosage} · {m.time}</div>
+                      <div className="text-xs text-slate-400">{m.dosage} · {m.timeOfDay === 'night' ? 'Night' : 'Day'}</div>
                     </div>
                     <div className={`text-xs font-medium ${taken ? 'text-emerald-600' : 'text-amber-600'}`}>
                       {taken ? 'Taken' : 'Pending'}

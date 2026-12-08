@@ -91,7 +91,7 @@ export default function DoctorVisits({ data, setData }: { data: AppData; setData
                   <div>
                     <div className="font-semibold text-slate-800">{v.doctorName}</div>
                     <div className="text-xs text-slate-400 flex items-center gap-1.5">
-                      <Calendar className="w-3 h-3" /> {formatDate(new Date(v.date).getTime())}
+                      <Calendar className="w-3 h-3" /> {formatDate(new Date(`${v.date}T12:00:00`).getTime())}
                     </div>
                   </div>
                 </div>
@@ -111,7 +111,7 @@ export default function DoctorVisits({ data, setData }: { data: AppData; setData
                 </div>
                 <div>
                   <div className="text-xs font-medium text-slate-400 mb-0.5">Follow-up</div>
-                  <div className="text-sm text-slate-700">{v.followUpDate ? formatDate(new Date(v.followUpDate).getTime()) : '—'}</div>
+                  <div className="text-sm text-slate-700">{v.followUpDate ? formatDate(new Date(`${v.followUpDate}T12:00:00`).getTime()) : '—'}</div>
                 </div>
               </div>
               {v.notes && (

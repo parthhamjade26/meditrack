@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { UserProfile } from '@/types';
 import { Activity, User, Phone, Stethoscope, Droplet, Calendar, Save, Heart } from 'lucide-react';
 
-export default function Onboarding({ onSave }: { onSave: (p: UserProfile) => void }) {
+export default function Onboarding({
+  onSave,
+  onSignOut,
+}: {
+  onSave: (p: UserProfile) => void;
+  onSignOut: () => void;
+}) {
   const [profile, setProfile] = useState<UserProfile>({
     name: '',
     age: '',
@@ -128,8 +134,11 @@ export default function Onboarding({ onSave }: { onSave: (p: UserProfile) => voi
 
         <div className="flex items-center justify-center gap-2 mt-6 text-xs text-slate-400">
           <Activity className="w-3.5 h-3.5" />
-          Your data stays private on this device
+          Your data syncs securely to your account
         </div>
+        <button onClick={onSignOut} className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-700">
+          Sign out
+        </button>
       </div>
     </div>
   );

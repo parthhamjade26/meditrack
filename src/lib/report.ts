@@ -31,7 +31,7 @@ export function buildReportHTML(opts: {
       (m) => `<tr>
         <td>${m.name}</td>
         <td>${m.dosage}</td>
-        <td>${m.time}</td>
+        <td>${m.timeOfDay === 'night' ? 'Night' : 'Day'}</td>
         <td>${m.frequency}</td>
       </tr>`
     )
@@ -103,7 +103,7 @@ export function buildReportHTML(opts: {
 
   <h2>Active Medications</h2>
   <table>
-    <thead><tr><th>Name</th><th>Dosage</th><th>Time</th><th>Frequency</th></tr></thead>
+    <thead><tr><th>Name</th><th>Dosage</th><th>Day/Night</th><th>Frequency</th></tr></thead>
     <tbody>${medRows}</tbody>
   </table>
 

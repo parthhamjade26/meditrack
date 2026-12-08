@@ -1,17 +1,26 @@
 import { useState } from 'react';
-import { AppData, UserProfile } from '@/types';
-import { uid } from '@/lib/utils';
+import { AppData, emptyData, UserProfile } from '@/types';
 import { buildReportHTML, exportReport } from '@/lib/report';
-import { User, Phone, Stethoscope, Droplet, Calendar, Save, FileDown, AlertTriangle, MessageSquare, Trash2, Download, DatabaseBackup, Upload } from 'lucide-react';
+import { User, Phone, Stethoscope, Droplet, Calendar, Save, FileDown, AlertTriangle, MessageSquare, Trash2, Download, DatabaseBackup, Upload, Bell, Moon, Sun } from 'lucide-react';
 
 export default function Settings({
   data,
   setData,
   onReset,
+  userEmail,
+  onSignOut,
+  pushReminders,
+  darkMode,
+  onToggleDarkMode,
 }: {
   data: AppData;
   setData: (updater: (prev: AppData) => AppData) => void;
   onReset: () => void;
+  userEmail: string;
+  onSignOut: () => void;
+  pushReminders: { enabled: boolean; busy: boolean; error: string; enable: () => Promise<void> };
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
 }) {
   const [profile, setProfile] = useState<UserProfile>(data.profile);
   const [saved, setSaved] = useState(false);
@@ -57,8 +66,14 @@ export default function Settings({
       try {
         const parsed = JSON.parse(reader.result as string);
         if (parsed && parsed.profile) {
-          setData(() => parsed);
-          setProfile(parsed.profile);
+          const importedData: AppData = {
+            ...emptyData,
+            ...parsed,
+            profile: { ...emptyData.profile, ...parsed.profile },
+            operations: Array.isArray(parsed.operations) ? parsed.operations : [],
+          };
+          setData(() => importedData);
+          setProfile(importedData.profile);
           alert('Data imported successfully!');
         } else {
           alert('Invalid backup file.');
@@ -83,6 +98,55 @@ export default function Settings({
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Settings</h1>
         <p className="text-slate-500 text-sm mt-1">Manage your profile, export reports, and emergency options.</p>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-100 p-6 flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+            {darkMode ? <Moon className="w-4 h-4 text-teal-600" /> : <Sun className="w-4 h-4 text-teal-600" />}
+            Dark mode
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">Use a darker appearance. Your choice is saved on this device.</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={darkMode}
+          aria-label="Dark mode"
+          onClick={onToggleDarkMode}
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${darkMode ? 'bg-teal-500' : 'bg-slate-200'}`}
+        >
+          <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${darkMode ? 'translate-x-6' : 'translate-x-1'}`} />
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-700">Cloud account</h2>
+          <p className="text-sm text-slate-500 mt-1">{userEmail} · Health data syncs to your secured account.</p>
+        </div>
+        <button onClick={onSignOut} className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition">
+          Sign out
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-100 p-6">
+        <h2 className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+          <Bell className="w-4 h-4 text-teal-600" /> Nightly pill reminder
+        </h2>
+        <p className="text-sm text-slate-500 mb-4">
+          Get “Did you take your pills?” at 11 PM in your local time zone, whether or not you marked a dose as taken.
+          Browser permission enables reminders while the app is open. Delivery while it is closed needs the Supabase push setup.
+        </p>
+        <button
+          onClick={() => void pushReminders.enable()}
+          disabled={pushReminders.enabled || pushReminders.busy}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600 disabled:opacity-60 transition"
+        >
+          <Bell className="w-4 h-4" />
+          {pushReminders.busy ? 'Enabling…' : pushReminders.enabled ? 'Push reminders enabled' : 'Enable push reminders'}
+        </button>
+        {pushReminders.error && <p role="alert" className="mt-3 text-sm text-rose-600">{pushReminders.error}</p>}
       </div>
 
       {/* Profile */}
@@ -206,7 +270,7 @@ export default function Settings({
       {/* Danger zone */}
       <div className="bg-white rounded-2xl border border-slate-100 p-6">
         <h2 className="text-sm font-semibold text-slate-700 mb-2">Data Management</h2>
-        <p className="text-sm text-slate-500 mb-4">All your health data is stored locally on this device only.</p>
+        <p className="text-sm text-slate-500 mb-4">Your health data is synced to your Supabase account. Resetting removes the saved records from your account.</p>
         <button onClick={onReset} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50 transition active:scale-95">
           <Trash2 className="w-4 h-4" /> Reset All Data
         </button>

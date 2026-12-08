@@ -1,5 +1,5 @@
 import { NavKey } from '@/types';
-import { LayoutDashboard, Activity, Pill, ClipboardList, Stethoscope, Sparkles, Settings, Heart, X } from 'lucide-react';
+import { LayoutDashboard, Activity, Pill, ClipboardList, Stethoscope, Sparkles, Settings, Heart, X, Scissors } from 'lucide-react';
 
 const navItems: { key: NavKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -7,6 +7,7 @@ const navItems: { key: NavKey; label: string; icon: typeof LayoutDashboard }[] =
   { key: 'medications', label: 'Medications', icon: Pill },
   { key: 'symptoms', label: 'Symptoms', icon: ClipboardList },
   { key: 'visits', label: 'Doctor Visits', icon: Stethoscope },
+  { key: 'operations', label: 'Operations', icon: Scissors },
   { key: 'wellness', label: 'Wellness', icon: Sparkles },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
